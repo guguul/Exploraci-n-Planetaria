@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EXO-07 // Catálogo de Muestras Planetarias</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='%230a0a0a'/%3E%3Cellipse cx='32' cy='32' rx='28' ry='9' fill='none' stroke='%23E39300' stroke-width='2.8' transform='rotate(-24 32 32)'/%3E%3Cpath d='M18 42 L32 16 L46 42' fill='none' stroke='%23ffffff' stroke-width='3'/%3E%3Ccircle cx='50' cy='18' r='3.5' fill='%23E39300'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&family=Public+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/build/three.module.js",
+          "three/addons/": "/vendor/three/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Fondo espacial desde aa.zip: nítido en bordes, desenfocado al centro -->
+    <div class="cosmos-backdrop" aria-hidden="true">
+      <div class="bg-layer bg-sharp"></div>
+      <div class="bg-layer bg-blur-center"></div>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <svg
+            class="mission-emblem"
+            viewBox="0 0 56 56"
+            aria-hidden="true"
+          >
+            <circle cx="28" cy="28" r="21" fill="#0d0d0d" />
+            <ellipse
+              cx="28"
+              cy="28"
+              rx="25"
+              ry="8.5"
+              fill="none"
+              stroke="#E39300"
+              stroke-width="2"
+              transform="rotate(-24 28 28)"
+            />
+            <path
+              d="M16 36 L28 14 L40 36"
+              fill="none"
+              stroke="#ffffff"
+              stroke-width="2.3"
+              stroke-linecap="square"
+              stroke-linejoin="miter"
+            />
+            <circle cx="44" cy="14" r="2.6" fill="#E39300" />
+          </svg>
+          <div>
+            <div class="eyebrow">EXO-07 // DIVISIÓN DE CIENCIAS PLANETARIAS</div>
+            <h1>Catálogo de Muestras Planetarias</h1>
+          </div>
+        </div>
+
+        <nav class="nav-links" aria-label="Navegación de misión">
+          <a href="#orbital-overview" class="nav-link">Exploración 3D</a>
+          <a href="#catalog-section" class="nav-link">Catálogo</a>
+          <a href="#register-section" class="nav-link">Registro</a>
+          <a href="#inspector-section" class="nav-link">Telemetría API</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <div class="protocol-switch" role="group" aria-label="Protocolo API">
+            <button
+              type="button"
+              id="btn-mode-rest"
+              class="protocol-btn active"
+              data-mode="REST"
+            >
+              <span class="pulse-square"></span>
+              API REST
+            </button>
+            <button
+              type="button"
+              id="btn-mode-graphql"
+              class="protocol-btn"
+              data-mode="GRAPHQL"
+            >
+              <span class="pulse-square"></span>
+              API GraphQL
+            </button>
+          </div>
+          <a href="/graphql" target="_blank" rel="noopener" class="btn btn-outline">
+            GraphiQL IDE ↗
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Hero orbital 3D sutil sin caja cerrada -->
+      <section id="orbital-overview" class="hero-grid" aria-label="Panel orbital de exploración">
+        <div class="hero-content">
+          <div class="mission-pill">
+            <span class="live-beacon"></span>
+            TELEMETRÍA EN VIVO · NESTJS + AOP + DUAL API
+          </div>
+          <h2 class="hero-title">
+            Archivo de Muestras Geológicas &amp; Anomalías Biológicas
+          </h2>
+          <p class="hero-lead">
+            Plataforma científica para catalogar especímenes planetarios en tiempo
+            real. Arrastra el planeta o selecciona un bioma para enfocar su
+            sector y consultar los registros vía REST o GraphQL.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#register-section" id="btn-hero-create" class="btn btn-primary-orange">
+              + Catalogar Nueva Muestra
+            </a>
+            <button type="button" id="btn-sector-all" class="btn btn-outline">
+              Ver Todos los Sectores
+            </button>
+          </div>
+
+          <div class="telemetry-card hud-corners" aria-live="polite">
+            <div class="telemetry-header">
+              <span class="mono-label">BIOMA EN ENFOQUE</span>
+              <span id="telemetry-code" class="telemetry-badge">SEC-ALL // ÓRBITA GLOBAL</span>
+            </div>
+            <h3 id="telemetry-name" class="telemetry-title">Todos los Sectores Planetarios</h3>
+            <p id="telemetry-desc" class="telemetry-desc">
+              Cobertura orbital completa sobre Cráter Norte, Subsuelo Alpha y Zona Abisal.
+            </p>
+            <div class="telemetry-metrics">
+              <div>
+                <span class="mono-label">MUESTRAS VISIBLES</span>
+                <strong id="telemetry-count" class="mono-value">0</strong>
+              </div>
+              <div>
+                <span class="mono-label">PROTOCOLO ACTIVO</span>
+                <strong id="telemetry-protocol" class="mono-value">REST /api/samples</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="orbital-stage">
+          <div class="orbital-frame">
+            <div id="planet-canvas-container" class="planet-canvas-container">
+              <div id="planet-loader" class="planet-loader"></div>
+            </div>
+
+            <div class="orbital-hud-bottom">
+              <div class="orbit-selector-bar" role="group" aria-label="Selector rápido de biomas">
+                <button type="button" class="sector-orbit-btn" data-sector="Cráter Norte">
+                  <span class="marker-diamond dot-crater"></span>
+                  Cráter Norte
+                </button>
+                <button type="button" class="sector-orbit-btn" data-sector="Subsuelo Alpha">
+                  <span class="marker-diamond dot-alpha"></span>
+                  Subsuelo Alpha
+                </button>
+                <button type="button" class="sector-orbit-btn" data-sector="Zona Abisal">
+                  <span class="marker-diamond dot-abisal"></span>
+                  Zona Abisal
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Métricas -->
+      <section class="stats-grid" aria-label="Resumen del inventario">
+        <article class="stat-card">
+          <span class="stat-label">TOTAL REGISTRADAS</span>
+          <strong id="stat-total" class="stat-value">0</strong>
+          <span class="stat-sub">Catálogo activo</span>
+        </article>
+        <article class="stat-card status-quarantined">
+          <span class="stat-label">QUARANTINED</span>
+          <strong id="stat-quarantined" class="stat-value">0</strong>
+          <span class="stat-sub">Contención nivel 4</span>
+        </article>
+        <article class="stat-card status-scanning">
+          <span class="stat-label">SCANNING</span>
+          <strong id="stat-scanning" class="stat-value">0</strong>
+          <span class="stat-sub">Espectrometría activa</span>
+        </article>
+        <article class="stat-card status-cataloged">
+          <span class="stat-label">CATALOGED</span>
+          <strong id="stat-cataloged" class="stat-value">0</strong>
+          <span class="stat-sub">Verificadas en archivo</span>
+        </article>
+        <article class="stat-card status-decommissioned">
+          <span class="stat-label">DECOMMISSIONED</span>
+          <strong id="stat-decommissioned" class="stat-value">0</strong>
+          <span class="stat-sub">Retiradas / Inertes</span>
+        </article>
+      </section>
+
+      <!-- Barra de búsqueda y filtrado -->
+      <section id="catalog-section" class="filters-bar" aria-label="Filtros de búsqueda">
+        <div class="filter-group">
+          <label for="filter-search">Búsqueda textual</label>
+          <input
+            type="search"
+            id="filter-search"
+            placeholder="Título o descripción científica..."
+          />
+        </div>
+        <div class="filter-group">
+          <label for="filter-sector">Sector / Bioma</label>
+          <select id="filter-sector">
+            <option value="">Todos los sectores</option>
+            <option value="Cráter Norte">Cráter Norte</option>
+            <option value="Subsuelo Alpha">Subsuelo Alpha</option>
+            <option value="Zona Abisal">Zona Abisal</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-status">Estado actual</label>
+          <select id="filter-status">
+            <option value="">Todos los estados</option>
+            <option value="Quarantined">Quarantined</option>
+            <option value="Scanning">Scanning</option>
+            <option value="Cataloged">Cataloged</option>
+            <option value="Decommissioned">Decommissioned</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filter-property">Propiedad detectada</label>
+          <select id="filter-property">
+            <option value="">Todas las propiedades</option>
+            <option value="Radioactive">Radioactive</option>
+            <option value="Organic">Organic</option>
+            <option value="Crystalline">Crystalline</option>
+            <option value="Volatile">Volatile</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="button" id="btn-apply-filters" class="btn btn-primary-orange">
+            Consultar
+          </button>
+          <button type="button" id="btn-reset-filters" class="btn btn-outline">
+            Limpiar
+          </button>
+        </div>
+      </section>
+
+      <!-- Área principal de trabajo -->
+      <div class="workspace-grid">
+        <section class="catalog-panel" aria-label="Listado de muestras">
+          <div class="panel-header">
+            <div>
+              <span class="mono-label">INVENTARIO CIENTÍFICO</span>
+              <h2>Muestras y Anomalías (<span id="list-count">0</span>)</h2>
+            </div>
+            <button type="button" id="btn-new-sample" class="btn btn-amber">
+              + Nueva Muestra
+            </button>
+          </div>
+          <div id="samples-list" class="samples-list"></div>
+        </section>
+
+        <aside class="side-panel">
+          <section id="register-section" class="form-panel hud-corners" aria-label="Formulario de muestra">
+            <div class="panel-header">
+              <div>
+                <span class="mono-label">PROTOCOLO DE INGRESO / EDICIÓN</span>
+                <h2 id="form-title">Registrar Nueva Muestra</h2>
+              </div>
+              <button
+                type="button"
+                id="btn-cancel-edit"
+                class="btn btn-outline hidden"
+              >
+                Cancelar edición
+              </button>
+            </div>
+
+            <form id="sample-form" novalidate>
+              <input type="hidden" id="sample-id" />
+
+              <div class="field">
+                <label for="input-title">Título *</label>
+                <input
+                  type="text"
+                  id="input-title"
+                  required
+                  minlength="3"
+                  maxlength="120"
+                  placeholder="Ej. Cristal de Isótopo X-14"
+                />
+              </div>
+
+              <div class="field">
+                <label for="input-description">Descripción *</label>
+                <textarea
+                  id="input-description"
+                  rows="3"
+                  required
+                  minlength="10"
+                  maxlength="1000"
+                  placeholder="Describe características geológicas o anomalías biológicas (mín. 10 caracteres)..."
+                ></textarea>
+              </div>
+
+              <div class="field-row">
+                <div class="field">
+                  <label for="input-status">Estado actual *</label>
+                  <select id="input-status" required>
+                    <option value="Quarantined">Quarantined</option>
+                    <option value="Scanning">Scanning</option>
+                    <option value="Cataloged">Cataloged</option>
+                    <option value="Decommissioned">Decommissioned</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="input-sector">Sector / Bioma *</label>
+                  <select id="input-sector" required>
+                    <option value="Cráter Norte">Cráter Norte</option>
+                    <option value="Subsuelo Alpha">Subsuelo Alpha</option>
+                    <option value="Zona Abisal">Zona Abisal</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="input-date">Fecha de recolección *</label>
+                <input type="datetime-local" id="input-date" required />
+              </div>
+
+              <fieldset class="field properties-fieldset">
+                <legend>Propiedades detectadas * (mínimo 1)</legend>
+                <div class="checkbox-grid">
+                  <label class="checkbox-pill">
+                    <input
+                      type="checkbox"
+                      name="detectedProperties"
+                      value="Radioactive"
+                    />
+                    <span>Radioactive</span>
+                  </label>
+                  <label class="checkbox-pill">
+                    <input
+                      type="checkbox"
+                      name="detectedProperties"
+                      value="Organic"
+                    />
+                    <span>Organic</span>
+                  </label>
+                  <label class="checkbox-pill">
+                    <input
+                      type="checkbox"
+                      name="detectedProperties"
+                      value="Crystalline"
+                    />
+                    <span>Crystalline</span>
+                  </label>
+                  <label class="checkbox-pill">
+                    <input
+                      type="checkbox"
+                      name="detectedProperties"
+                      value="Volatile"
+                    />
+                    <span>Volatile</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div id="form-feedback" class="feedback hidden" role="alert"></div>
+
+              <button type="submit" id="btn-submit" class="btn btn-primary-orange full">
+                Guardar vía API REST
+              </button>
+            </form>
+          </section>
+
+          <section id="inspector-section" class="inspector-panel hud-corners" aria-label="Inspector de API en vivo">
+            <div class="panel-header">
+              <div>
+                <span class="mono-label">ASPECTOS AOP &amp; TRAZABILIDAD</span>
+                <h2>Inspector API &amp; AOP</h2>
+              </div>
+              <span id="inspector-badge" class="badge badge-info">REST</span>
+            </div>
+            <div class="inspector-meta">
+              <div>
+                <strong>Operación:</strong>
+                <span id="inspector-endpoint">GET /api/samples</span>
+              </div>
+              <div>
+                <strong>X-Request-Id:</strong>
+                <code id="inspector-trace">-</code>
+              </div>
+            </div>
+            <pre id="inspector-output" class="inspector-output">Esperando petición...</pre>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <script type="module" src="/planet-viewer.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
